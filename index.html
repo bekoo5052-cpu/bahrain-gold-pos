@@ -1,0 +1,1775 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جواهر للذهب | نظام نقاط البيع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(150deg, #f3f7f5 0%, #e9f0ec 55%, #e2e8e4 100%);
+            color: #132a24;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+        body.dark-theme {
+            background: linear-gradient(150deg, #0b1613 0%, #10211c 60%, #172b25 100%);
+            color: #ecfdf5;
+        }
+        .pearl-glass {
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1.5px solid rgba(212, 175, 55, 0.45);
+            box-shadow: 0 10px 26px -12px rgba(15, 81, 50, 0.14);
+        }
+        body.dark-theme .pearl-glass,
+        body.dark-theme .bg-white {
+            background: rgba(16, 33, 28, 0.93) !important;
+            border-color: rgba(212, 175, 55, 0.28) !important;
+            color: #ecfdf5 !important;
+        }
+        .champagne-btn {
+            background: linear-gradient(135deg, #0f5132 0%, #198754 55%, #b88b35 130%);
+            color: #fffdf7;
+        }
+        .champagne-btn:hover {
+            background: linear-gradient(135deg, #0b3d26 0%, #146c43 55%, #9e7528 130%);
+        }
+        .emerald-pill {
+            background: linear-gradient(135deg, #b88b35 0%, #dfb968 100%);
+            color: #132a24;
+        }
+        body.dark-theme .bg-slate-50,
+        body.dark-theme .bg-amber-50\/60,
+        body.dark-theme .bg-amber-50\/70 {
+            background-color: #183029 !important;
+            border-color: #2b4c42 !important;
+            color: #ecfdf5 !important;
+        }
+        body.dark-theme input,
+        body.dark-theme select,
+        body.dark-theme textarea {
+            background-color: #0d1c18 !important;
+            border-color: #2f5449 !important;
+            color: #ecfdf5 !important;
+        }
+        body.dark-theme .text-slate-900,
+        body.dark-theme .text-slate-800,
+        body.dark-theme .text-slate-700,
+        body.dark-theme .text-amber-900 {
+            color: #ecfdf5 !important;
+        }
+        body.dark-theme .text-slate-600,
+        body.dark-theme .text-slate-500 {
+            color: #a7f3d0 !important;
+        }
+        body.dark-theme .border-slate-100,
+        body.dark-theme .border-slate-200 {
+            border-color: #2b4c42 !important;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #invoice-print-area, #invoice-print-area * { visibility: visible; }
+            #invoice-print-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                margin: 0 auto;
+                background: white !important;
+                color: black !important;
+            }
+            #invoice-print-area.thermal-80 {
+                width: 80mm !important;
+                padding: 4mm !important;
+                font-size: 11px !important;
+            }
+            #invoice-print-area.thermal-58 {
+                width: 58mm !important;
+                padding: 3mm !important;
+                font-size: 10px !important;
+            }
+            #invoice-print-area.thermal-a4 {
+                width: 100% !important;
+                max-width: 140mm !important;
+                padding: 12mm !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col lg:flex-row pb-20 lg:pb-0">
+
+    <!-- شاشة قفل PIN -->
+    <div id="pin-lock-screen" class="hidden fixed inset-0 bg-stone-950/95 backdrop-blur-md z-50 flex items-center justify-center p-4 no-print">
+        <div class="pearl-glass rounded-3xl max-w-xs w-full p-6 text-center space-y-4">
+            <div class="w-14 h-14 champagne-btn rounded-2xl mx-auto flex items-center justify-center shadow-lg">
+                <i data-lucide="lock" class="w-7 h-7"></i>
+            </div>
+            <div>
+                <h2 class="text-lg font-extrabold">جواهر للذهب</h2>
+                <p class="text-xs text-slate-500 mt-1">بكري محمد — أدخل رمز الدخول السري</p>
+            </div>
+            <input type="password" id="pin-unlock-input" inputmode="numeric" maxlength="8" placeholder="••••"
+                class="w-full text-center tracking-widest text-2xl font-extrabold py-2.5 bg-slate-50 border border-amber-300 rounded-xl focus:outline-none">
+            <p id="pin-unlock-error" class="hidden text-xs text-rose-600 font-bold">الرمز السري غير صحيح</p>
+            <button onclick="attemptUnlockPin()" class="w-full champagne-btn font-extrabold py-2.5 rounded-xl transition cursor-pointer shadow">
+                دخول إلى النظام
+            </button>
+        </div>
+    </div>
+
+    <!-- الشريط الجانبي للشاشات الكبيرة -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 pearl-glass border-l border-amber-300/40 p-5 justify-between sticky top-0 h-screen no-print z-30">
+        <div class="space-y-5">
+            <div class="flex items-center gap-3 pb-4 border-b border-amber-200/60">
+                <div class="w-11 h-11 rounded-2xl champagne-btn flex items-center justify-center shadow-md">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold text-amber-900">جواهر للذهب</h1>
+                    <span class="text-[11px] font-bold text-amber-700/80">بكري محمد • v4.2</span>
+                </div>
+            </div>
+
+            <div class="bg-amber-50/60 rounded-2xl p-3.5 border border-amber-200/70 space-y-2.5">
+                <p class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1.5">
+                    <i data-lucide="coins" class="w-3.5 h-3.5 text-amber-600"></i>
+                    <span>تسعيرة الجرام المرجعية</span>
+                </p>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-teal-700">سعر البيع:</span>
+                    <input type="number" id="ref-sell-price" value="85000" min="0" step="100"
+                        class="w-24 bg-white font-extrabold text-xs px-2 py-1.5 rounded-xl border border-amber-300 text-center focus:outline-none"
+                        onchange="updateReferencePrices()">
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-rose-700">سعر الشراء:</span>
+                    <input type="number" id="ref-buy-price" value="80000" min="0" step="100"
+                        class="w-24 bg-white font-extrabold text-xs px-2 py-1.5 rounded-xl border border-amber-300 text-center focus:outline-none"
+                        onchange="updateReferencePrices()">
+                </div>
+            </div>
+
+            <nav class="space-y-1.5 text-xs font-bold">
+                <button onclick="scrollToSection('section-form'); setTransactionType('sell')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl champagne-btn shadow-sm transition cursor-pointer">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>فاتورة بيع جديدة</span>
+                </button>
+                <button onclick="scrollToSection('section-form'); setTransactionType('exchange')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-amber-500/15 text-amber-900 transition cursor-pointer">
+                    <i data-lucide="repeat" class="w-4 h-4 text-amber-700"></i>
+                    <span>استبدال ذهب (قديم بجديد)</span>
+                </button>
+                <button onclick="scrollToSection('section-form'); setTransactionType('buy')" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-amber-500/10 text-rose-700 transition cursor-pointer">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    <span>شراء ذهب من عميل</span>
+                </button>
+                <button onclick="openDailyReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-amber-500/10 text-teal-600 transition cursor-pointer">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-teal-600"></i>
+                    <span>تقرير إغلاق اليوم</span>
+                </button>
+                <button onclick="shareTodayPriceCard()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-amber-500/15 text-amber-900 transition cursor-pointer">
+                    <i data-lucide="tag" class="w-4 h-4 text-amber-700"></i>
+                    <span>بطاقة سعر اليوم (واتساب)</span>
+                </button>
+                <button onclick="openCloudSettings()" id="cloud-status-btn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-sky-500/10 text-sky-700 transition cursor-pointer">
+                    <i data-lucide="cloud" class="w-4 h-4"></i>
+                    <span id="cloud-btn-label">الربط السحابي (Sheets)</span>
+                </button>
+                <button onclick="openWhatsAppSettings()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl hover:bg-emerald-500/10 text-emerald-700 transition cursor-pointer">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>إعدادات واتساب</span>
+                </button>
+            </nav>
+        </div>
+
+        <div class="pt-4 border-t border-amber-200/60 space-y-2 text-[11px] font-bold">
+            <div class="grid grid-cols-2 gap-1.5">
+                <button onclick="exportDataToCSV()" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-amber-500/15 text-amber-900 hover:bg-amber-500/25 cursor-pointer">
+                    <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+                    <span>Excel</span>
+                </button>
+                <button onclick="exportFullBackupJSON()" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-sky-500/15 text-sky-800 hover:bg-sky-500/25 cursor-pointer">
+                    <i data-lucide="hard-drive-download" class="w-3.5 h-3.5"></i>
+                    <span>نسخة JSON</span>
+                </button>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+                <label class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-teal-500/15 text-teal-800 hover:bg-teal-500/25 cursor-pointer">
+                    <i data-lucide="hard-drive-upload" class="w-3.5 h-3.5"></i>
+                    <span>استعادة</span>
+                    <input type="file" id="json-restore-input" accept=".json,application/json" class="hidden" onchange="importFullBackupJSON(event)">
+                </label>
+                <button onclick="openPinSettings()" class="flex items-center justify-center gap-1 px-2 py-2 rounded-xl bg-rose-500/15 text-rose-800 hover:bg-rose-500/25 cursor-pointer">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>قفل PIN</span>
+                </button>
+            </div>
+            <button onclick="toggleDarkTheme()" class="w-full flex items-center justify-center gap-2 py-2 rounded-xl border border-amber-300/60 hover:bg-amber-500/10 cursor-pointer">
+                <i data-lucide="moon" class="w-3.5 h-3.5 text-amber-600"></i>
+                <span>تبديل المظهر الليلي / النهاري</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- الشريط العلوي للهواتف -->
+    <header class="lg:hidden pearl-glass sticky top-0 z-30 border-b border-amber-300/40 no-print">
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl champagne-btn flex items-center justify-center shadow">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-extrabold text-amber-900">جواهر للذهب</h1>
+                    <p class="text-[10px] font-bold text-amber-700/80">بكري محمد • تحديث v4.2</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <button onclick="toggleDarkTheme()" class="p-2 rounded-xl bg-amber-100/80 text-amber-800 border border-amber-300/60 cursor-pointer" title="تبديل المظهر">
+                    <i data-lucide="moon" class="w-4 h-4"></i>
+                </button>
+                <button onclick="openCloudSettings()" class="p-2 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 cursor-pointer" title="الربط السحابي">
+                    <i data-lucide="cloud" class="w-4 h-4"></i>
+                </button>
+                <div class="relative">
+                    <button onclick="toggleToolsMenu()" class="flex items-center gap-1 champagne-btn px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-sm cursor-pointer">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                        <span>المزيد</span>
+                    </button>
+                    <div id="tools-dropdown" class="hidden absolute left-0 mt-2 w-56 pearl-glass rounded-2xl shadow-2xl p-2 z-50 space-y-1 text-xs font-bold">
+                        <button onclick="toggleToolsMenu(); shareTodayPriceCard()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="tag" class="w-4 h-4 text-amber-700"></i>
+                            <span>بطاقة سعر اليوم (واتساب)</span>
+                        </button>
+                        <button onclick="toggleToolsMenu(); openInventoryModal()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="boxes" class="w-4 h-4 text-amber-600"></i>
+                            <span>إدارة المخزون والأوزان</span>
+                        </button>
+                        <button onclick="toggleToolsMenu(); openDailyReportModal()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-teal-600"></i>
+                            <span>تقرير إغلاق اليوم</span>
+                        </button>
+                        <button onclick="toggleToolsMenu(); openCloudSettings()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="cloud" class="w-4 h-4 text-sky-600"></i>
+                            <span>الربط السحابي (Sheets)</span>
+                        </button>
+                        <button onclick="toggleToolsMenu(); openWhatsAppSettings()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+                            <span>إعدادات واتساب</span>
+                        </button>
+                        <div class="border-t border-amber-200/60 my-1"></div>
+                        <button onclick="toggleToolsMenu(); exportDataToCSV()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-600"></i>
+                            <span>تصدير Excel (CSV)</span>
+                        </button>
+                        <button onclick="toggleToolsMenu(); exportFullBackupJSON()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="hard-drive-download" class="w-4 h-4 text-sky-600"></i>
+                            <span>نسخة احتياطية JSON</span>
+                        </button>
+                        <label class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-amber-500/15 text-right cursor-pointer">
+                            <i data-lucide="hard-drive-upload" class="w-4 h-4 text-teal-600"></i>
+                            <span>استعادة نسخة JSON</span>
+                            <input type="file" accept=".json,application/json" class="hidden" onchange="importFullBackupJSON(event)">
+                        </label>
+                        <button onclick="toggleToolsMenu(); openPinSettings()" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-rose-500/15 text-rose-700 text-right cursor-pointer">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            <span>قفل التطبيق PIN</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-amber-50/70 border-t border-amber-200/60 px-4 py-2 flex items-center justify-around gap-2">
+            <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-teal-800 font-bold">سعر البيع:</span>
+                <input type="number" id="mobile-ref-sell" value="85000" min="0" step="100"
+                    class="w-20 bg-white font-extrabold text-xs px-2 py-1 rounded-xl border border-amber-300 text-center"
+                    onchange="syncMobilePriceInputs('sell', this.value)">
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-rose-700 font-bold">سعر الشراء:</span>
+                <input type="number" id="mobile-ref-buy" value="80000" min="0" step="100"
+                    class="w-20 bg-white font-extrabold text-xs px-2 py-1 rounded-xl border border-amber-300 text-center"
+                    onchange="syncMobilePriceInputs('buy', this.value)">
+            </div>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 no-print">
+        <!-- شريط تأكيد التحديثات الجديدة -->
+        <div class="mb-4 pearl-glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold text-amber-950">
+            <div class="flex items-center gap-2">
+                <span class="emerald-pill px-2.5 py-0.5 rounded-full font-extrabold">جديد v4.2</span>
+                <span>محرك Canvas للإشعارات + ختم مائي للهوية + تبديل (عميل/أرشيف) + كاشف تكرار الإشعار + بطاقة سعر اليوم</span>
+            </div>
+            <button onclick="shareTodayPriceCard()" class="text-emerald-800 underline hover:text-emerald-950 cursor-pointer">مشاركة سعر اليوم</button>
+        </div>
+
+        <!-- بطاقات الإحصائيات -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mb-6">
+            <div class="pearl-glass rounded-[28px] p-4 sm:p-5 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-bold">إجمالي المبيعات</p>
+                    <h3 id="stat-total-sales" class="text-lg sm:text-2xl font-extrabold text-emerald-700 mt-1">0</h3>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center shrink-0">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="pearl-glass rounded-[28px] p-4 sm:p-5 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-bold">إجمالي المشتريات</p>
+                    <h3 id="stat-total-purchases" class="text-lg sm:text-2xl font-extrabold text-rose-600 mt-1">0</h3>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-500 border border-rose-100 flex items-center justify-center shrink-0">
+                    <i data-lucide="trending-down" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div class="pearl-glass rounded-[28px] p-4 sm:p-5 flex items-center justify-between gap-2">
+                <div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 font-bold">صافي الصندوق</p>
+                    <h3 id="stat-net-balance" class="text-lg sm:text-2xl font-extrabold text-slate-800 mt-1">0</h3>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200/70 flex items-center justify-center shrink-0">
+                    <i data-lucide="wallet" class="w-5 h-5"></i>
+                </div>
+            </div>
+
+            <div onclick="openInventoryModal()" class="pearl-glass rounded-[28px] p-4 sm:p-5 border-2 border-amber-400/80 flex items-center justify-between gap-2 cursor-pointer hover:scale-[1.01] transition" title="اضغط لعرض تفاصيل المخزون حسب العيار">
+                <div>
+                    <p class="text-[11px] sm:text-xs text-amber-800 font-bold">المخزون الصافي</p>
+                    <h3 id="stat-net-inventory" class="text-lg sm:text-xl font-extrabold text-amber-700 mt-1">0.00 جم</h3>
+                    <p id="stat-total-weight" class="text-[10px] text-slate-500 mt-0.5">مباع 0.0 / مشترى 0.0</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl champagne-btn flex items-center justify-center shadow shrink-0">
+                    <i data-lucide="gem" class="w-5 h-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- نموذج الفاتورة -->
+            <div id="section-form" class="lg:col-span-5">
+                <div class="pearl-glass rounded-3xl overflow-hidden">
+                    <div class="grid grid-cols-3 border-b border-amber-200/60">
+                        <button type="button" id="tab-sell" onclick="setTransactionType('sell')"
+                            class="py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer bg-amber-500/20 text-amber-900 border-b-2 border-amber-600">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4 text-teal-600"></i>
+                            <span>بيع ذهب</span>
+                        </button>
+                        <button type="button" id="tab-exchange" onclick="setTransactionType('exchange')"
+                            class="py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer text-slate-500 hover:bg-amber-500/10">
+                            <i data-lucide="repeat" class="w-4 h-4 text-amber-700"></i>
+                            <span>استبدال</span>
+                        </button>
+                        <button type="button" id="tab-buy" onclick="setTransactionType('buy')"
+                            class="py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer text-slate-500 hover:bg-amber-500/10">
+                            <i data-lucide="arrow-down-left" class="w-4 h-4 text-rose-500"></i>
+                            <span>شراء ذهب</span>
+                        </button>
+                    </div>
+
+                    <div id="form-banner" class="bg-amber-500/15 border-b border-amber-300/40 px-5 py-3 flex items-center justify-between">
+                        <span id="form-mode-title" class="text-xs font-extrabold text-amber-900">تسجيل فاتورة بيع جديدة</span>
+                        <span id="form-mode-badge" class="text-[11px] emerald-pill text-white font-bold px-3 py-0.5 rounded-full shadow-sm">وارد إلى المحل</span>
+                    </div>
+
+                    <form id="sale-form" class="p-5 space-y-4">
+                        <input type="hidden" id="transaction-type" value="sell">
+                        <datalist id="customer-names-list"></datalist>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">رقم السند / الفاتورة *</label>
+                                <input type="text" id="account-number" required
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ المعاملة *</label>
+                                <input type="date" id="sale-date" required
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل *</label>
+                                <input type="text" id="customer-name" list="customer-names-list" required placeholder="بكري محمد"
+                                    onchange="autofillCustomerDetails(this.value)"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <div id="customer-loyalty-badge" class="hidden mt-1.5 text-[11px] font-bold bg-amber-500/15 text-amber-900 px-2.5 py-1 rounded-xl border border-amber-300/60"></div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف *</label>
+                                <input type="tel" id="customer-phone" required placeholder="09xxxxxxxx"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                        </div>
+
+                        <!-- قسم الذهب القديم عند الاستبدال -->
+                        <div id="exchange-old-gold-box" class="hidden space-y-2.5 bg-amber-500/10 p-3.5 rounded-2xl border border-amber-300/70">
+                            <p class="text-[11px] font-extrabold text-amber-900 flex items-center gap-1.5">
+                                <i data-lucide="repeat" class="w-4 h-4 text-amber-700"></i>
+                                <span>بيانات الذهب القديم المستلم من العميل (يُخصم من الإجمالي)</span>
+                            </p>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">عيار القديم</label>
+                                    <select id="old-gold-karat" onchange="calculateTotal()"
+                                        class="w-full px-2 py-1.5 bg-white border border-amber-200 rounded-xl text-xs font-bold">
+                                        <option value="21">عيار 21</option>
+                                        <option value="24">عيار 24</option>
+                                        <option value="18">عيار 18</option>
+                                        <option value="كسر">كسر</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-600 mb-1">وزن القديم (جم) *</label>
+                                    <input type="number" id="old-gold-weight" step="0.01" min="0" value="0" oninput="calculateTotal()"
+                                        class="w-full px-2 py-1.5 bg-white border border-amber-200 rounded-xl text-xs font-bold text-center">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-rose-700 mb-1">سعر شراء القديم</label>
+                                    <input type="number" id="old-gold-price" step="1" min="0" value="80000" oninput="calculateTotal()"
+                                        class="w-full px-2 py-1.5 bg-white border border-rose-200 rounded-xl text-xs font-bold text-center text-rose-700">
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center text-[11px] font-bold text-rose-700 pt-1 border-t border-amber-200/60">
+                                <span>قيمة الذهب القديم المخصومة:</span>
+                                <span id="old-gold-value-preview">0</span>
+                            </div>
+                            <div id="exchange-weight-flow" class="text-[11px] font-extrabold text-amber-950 bg-white/80 px-2.5 py-1.5 rounded-xl border border-amber-200">
+                                حركة الوزن الصافي: 0.00 جم
+                            </div>
+                        </div>
+
+                        <!-- بيانات إثبات الهوية + كاميرا الهوية (شراء واستبدال) -->
+                        <div id="buy-extra-fields" class="hidden space-y-3 bg-rose-500/10 p-3.5 rounded-2xl border border-rose-300/50">
+                            <p class="text-[11px] font-bold text-rose-700 flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span>بيانات إثبات الهوية والتحويل للبائع (مطلوبة عند الشراء والاستبدال)</span>
+                            </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهوية / الرقم الوطني</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="text" id="national-id" placeholder="رقم البطاقة أو الجواز"
+                                            class="flex-1 px-3 py-2 bg-white border border-rose-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                        <label title="تصوير الهوية بالكاميرا"
+                                            class="px-2.5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl cursor-pointer transition flex items-center justify-center shrink-0 shadow-sm">
+                                            <i data-lucide="camera" class="w-4 h-4"></i>
+                                            <input type="file" id="id-camera-inline" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'id')">
+                                        </label>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم حساب البائع (للتحويل)</label>
+                                    <input type="text" id="bank-account-info" placeholder="رقم حساب بنكك أو اسم المستلم"
+                                        class="w-full px-3 py-2 bg-white border border-rose-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-3">
+                            <div class="col-span-5">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">نوع القطعة *</label>
+                                <input type="text" id="item-description" required placeholder="خاتم / غويشة"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div class="col-span-3">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">كود SKU</label>
+                                <input type="text" id="item-sku" placeholder="G-101"
+                                    class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div class="col-span-4">
+                                <label class="block text-xs font-bold text-slate-600 mb-1">العيار *</label>
+                                <select id="gold-karat"
+                                    class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <option value="21">عيار 21</option>
+                                    <option value="24">عيار 24</option>
+                                    <option value="18">عيار 18</option>
+                                    <option value="كسر">ذهب كسر</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2.5">
+                            <div class="grid grid-cols-3 gap-2">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">الوزن القائم (جم) *</label>
+                                    <input type="number" id="gross-weight" step="0.01" min="0.01" required placeholder="0.00"
+                                        class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-center focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-rose-600 mb-1">وزن الفصوص (جم)</label>
+                                    <input type="number" id="stone-weight" step="0.01" min="0" value="0" placeholder="0.00"
+                                        class="w-full px-2.5 py-1.5 bg-white border border-rose-200 rounded-xl text-sm font-bold text-center text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-teal-700 mb-1">الوزن الصافي (جم)</label>
+                                    <input type="number" id="net-weight" step="0.01" readonly value="0.00"
+                                        class="w-full px-2.5 py-1.5 bg-teal-500/15 border border-teal-300 rounded-xl text-sm font-extrabold text-center text-teal-800">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">سعر الجرام *</label>
+                                <input type="number" id="gram-price" step="1" min="1" required placeholder="85000"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                            <div id="making-fee-wrapper">
+                                <div class="flex items-center justify-between mb-1">
+                                    <label class="text-xs font-bold text-slate-600">المصنعية</label>
+                                    <select id="making-fee-type" onchange="calculateTotal()" class="text-[10px] font-bold bg-amber-500/15 text-amber-800 rounded-lg px-1.5 py-0.5 focus:outline-none">
+                                        <option value="total">كلية</option>
+                                        <option value="perGram">للجرام</option>
+                                    </select>
+                                </div>
+                                <input type="number" id="making-fee" step="1" min="0" value="0" placeholder="0"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3 items-center pt-1">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">طريقة الدفع / الاستلام</label>
+                                <select id="payment-method"
+                                    class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    <option value="تطبيق بنكك">تطبيق بنكك</option>
+                                    <option value="كاش (نقدي)">كاش (نقدي)</option>
+                                    <option value="فوري / أوكاش">فوري / أوكاش</option>
+                                    <option value="بطاقة / نقاط بيع">بطاقة / نقاط بيع</option>
+                                </select>
+                            </div>
+                            <div id="total-box" class="bg-amber-500/15 border border-amber-300/60 p-2.5 rounded-2xl text-center">
+                                <span id="total-label" class="block text-[11px] font-bold text-amber-800">الإجمالي المطلوب</span>
+                                <span id="total-preview" class="text-lg font-extrabold text-amber-900">0</span>
+                            </div>
+                        </div>
+
+                        <!-- المرفقات المصورة -->
+                        <div class="pt-1 space-y-2.5">
+                            <div>
+                                <label class="block text-xs font-bold text-amber-900 mb-1">صورة القطعة الذهبية (لإظهارها في الإيصال)</label>
+                                <div class="flex items-center gap-2">
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-amber-500/10 border border-dashed border-amber-500 rounded-xl text-xs font-bold text-amber-900 hover:bg-amber-500/15 cursor-pointer transition">
+                                        <i data-lucide="camera" class="w-4 h-4"></i>
+                                        <span>تصوير الذهب</span>
+                                        <input type="file" id="gold-camera" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'gold')">
+                                    </label>
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-amber-500/10 border border-dashed border-amber-500 rounded-xl text-xs font-bold text-amber-900 hover:bg-amber-500/15 cursor-pointer transition">
+                                        <i data-lucide="gem" class="w-4 h-4"></i>
+                                        <span>من الاستوديو</span>
+                                        <input type="file" id="gold-gallery" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'gold')">
+                                    </label>
+                                </div>
+                                <div id="gold-preview-box" class="hidden mt-2 relative inline-block">
+                                    <img id="gold-preview-img" src="" alt="معاينة الذهب" class="h-20 w-auto rounded-xl border border-amber-400 object-cover">
+                                    <button type="button" onclick="clearImage('gold')" class="absolute -top-2 -left-2 bg-rose-500 text-white rounded-full p-1 shadow hover:bg-rose-600 cursor-pointer">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label id="photo-label" class="block text-xs font-bold text-slate-600 mb-1">صورة إشعار التحويل أو الفاتورة</label>
+                                <div class="flex items-center gap-2">
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 border border-dashed border-amber-400 rounded-xl text-xs font-bold text-slate-700 hover:bg-amber-500/10 cursor-pointer transition">
+                                        <i data-lucide="camera" class="w-4 h-4 text-amber-600"></i>
+                                        <span>التقاط بالكاميرا</span>
+                                        <input type="file" id="receipt-camera" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'receipt')">
+                                    </label>
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-slate-50 border border-dashed border-amber-400 rounded-xl text-xs font-bold text-slate-700 hover:bg-amber-500/10 cursor-pointer transition">
+                                        <i data-lucide="image" class="w-4 h-4 text-amber-600"></i>
+                                        <span>من الاستوديو</span>
+                                        <input type="file" id="receipt-gallery" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'receipt')">
+                                    </label>
+                                </div>
+                                <div id="receipt-preview-box" class="hidden mt-2 relative inline-block">
+                                    <img id="receipt-preview-img" src="" alt="معاينة الإشعار" class="h-20 w-auto rounded-xl border border-amber-300 object-cover">
+                                    <button type="button" onclick="clearImage('receipt')" class="absolute -top-2 -left-2 bg-rose-500 text-white rounded-full p-1 shadow hover:bg-rose-600 cursor-pointer">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                                <p id="receipt-duplicate-warning" class="hidden mt-1.5 text-[11px] font-extrabold text-rose-700 bg-rose-50 border border-rose-300 px-2.5 py-1.5 rounded-xl">
+                                    تحذير: صورة الإشعار هذه مطابقة لعملية سابقة! يمكنك المتابعة يدوياً إذا لزم الأمر.
+                                </p>
+                            </div>
+
+                            <div id="id-photo-wrapper" class="hidden">
+                                <label class="block text-xs font-bold text-rose-700 mb-1">صورة إثبات الهوية للبائع (بطاقة / جواز)</label>
+                                <div class="flex items-center gap-2">
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-rose-500/10 border border-dashed border-rose-400 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-500/15 cursor-pointer transition">
+                                        <i data-lucide="camera" class="w-4 h-4"></i>
+                                        <span>تصوير الهوية</span>
+                                        <input type="file" id="id-camera" accept="image/*" capture="environment" class="hidden" onchange="handleImageUpload(event, 'id')">
+                                    </label>
+                                    <label class="flex-1 flex items-center justify-center gap-1.5 px-3 py-2 bg-rose-500/10 border border-dashed border-rose-400 rounded-xl text-xs font-bold text-rose-700 hover:bg-rose-500/15 cursor-pointer transition">
+                                        <i data-lucide="id-card" class="w-4 h-4"></i>
+                                        <span>اختيار صورة</span>
+                                        <input type="file" id="id-gallery" accept="image/*" class="hidden" onchange="handleImageUpload(event, 'id')">
+                                    </label>
+                                </div>
+                                <div id="id-preview-box" class="hidden mt-2 relative inline-block">
+                                    <img id="id-preview-img" src="" alt="معاينة الهوية" class="h-20 w-auto rounded-xl border border-rose-300 object-cover">
+                                    <button type="button" onclick="clearImage('id')" class="absolute -top-2 -left-2 bg-rose-600 text-white rounded-full p-1 shadow hover:bg-rose-700 cursor-pointer">
+                                        <i data-lucide="x" class="w-3 h-3"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="submit-btn"
+                            class="w-full champagne-btn font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer mt-2">
+                            <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                            <span id="submit-btn-text">حفظ فاتورة البيع وإصدار الإيصال</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- سجل المعاملات -->
+            <div id="section-records" class="lg:col-span-7 space-y-4">
+                <div class="pearl-glass rounded-3xl p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
+                    <div class="relative w-full sm:flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-3"></i>
+                        <input type="text" id="search-input" placeholder="بحث برقم السند، اسم العميل، الهاتف، أو الكود..."
+                            class="w-full pr-10 pl-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <select id="filter-type" class="w-1/2 sm:w-auto px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold focus:outline-none">
+                            <option value="all">الكل</option>
+                            <option value="sell">المبيعات</option>
+                            <option value="exchange">الاستبدال</option>
+                            <option value="buy">المشتريات</option>
+                        </select>
+                        <input type="date" id="filter-date" class="w-1/2 sm:w-auto px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pearl-glass rounded-3xl overflow-hidden">
+                    <div class="px-5 py-3.5 border-b border-amber-200/60 flex items-center justify-between">
+                        <h2 class="font-extrabold text-sm flex items-center gap-2">
+                            <i data-lucide="list-ordered" class="w-4 h-4 text-amber-600"></i>
+                            <span>سجل عمليات جواهر للذهب (بيع، استبدال، شراء)</span>
+                        </h2>
+                        <span id="records-count" class="text-xs bg-amber-500/15 text-amber-900 font-bold px-3 py-1 rounded-full">0 عملية</span>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-amber-50/70 text-slate-600 text-xs border-b border-amber-200/60">
+                                    <th class="py-3 px-4 font-extrabold">العملية والسند</th>
+                                    <th class="py-3 px-4 font-extrabold">العميل</th>
+                                    <th class="py-3 px-4 font-extrabold">التفاصيل والوزن</th>
+                                    <th class="py-3 px-4 font-extrabold">المبلغ</th>
+                                    <th class="py-3 px-4 font-extrabold text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sales-table-body" class="divide-y divide-amber-200/40 text-sm"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="empty-state" class="hidden py-12 text-center px-4">
+                        <div class="w-14 h-14 bg-amber-500/15 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i data-lucide="scale" class="w-7 h-7"></i>
+                        </div>
+                        <p class="font-bold text-sm">لا توجد عمليات مسجلة حالياً</p>
+                        <p class="text-xs text-slate-500 mt-1">ابدأ بتسجيل فاتورة بيع أو استبدال أو سند شراء ذهب</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- شريط تنقل سفلي للهواتف -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-amber-300/60 px-2 py-2 flex items-center justify-around z-40 no-print">
+        <button onclick="scrollToSection('section-form'); setTransactionType('sell')" class="flex flex-col items-center gap-0.5 text-amber-700 text-[10px] font-extrabold px-2 py-1 cursor-pointer">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-amber-600"></i>
+            <span>بيع</span>
+        </button>
+        <button onclick="scrollToSection('section-form'); setTransactionType('exchange')" class="flex flex-col items-center gap-0.5 text-amber-800 text-[10px] font-extrabold px-2 py-1 cursor-pointer">
+            <i data-lucide="repeat" class="w-5 h-5 text-amber-700"></i>
+            <span>استبدال</span>
+        </button>
+        <button onclick="scrollToSection('section-form'); setTransactionType('buy')" class="flex flex-col items-center gap-0.5 text-rose-600 text-[10px] font-extrabold px-2 py-1 cursor-pointer">
+            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+            <span>شراء</span>
+        </button>
+        <button onclick="openInventoryModal()" class="flex flex-col items-center gap-0.5 text-amber-700 text-[10px] font-extrabold px-2 py-1 cursor-pointer">
+            <i data-lucide="boxes" class="w-5 h-5 text-amber-600"></i>
+            <span>المخزون</span>
+        </button>
+        <button onclick="openDailyReportModal()" class="flex flex-col items-center gap-0.5 text-emerald-800 text-[10px] font-extrabold px-2 py-1 cursor-pointer">
+            <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-700"></i>
+            <span>تقرير</span>
+        </button>
+    </nav>
+
+    <!-- نافذة معاينة وطباعة ومشاركة الإيصال -->
+    <div id="invoice-modal" class="hidden fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden my-8">
+            <div class="bg-stone-900 text-white px-5 py-3.5 flex items-center justify-between gap-2 no-print">
+                <span class="font-bold text-sm">معاينة السند والإيصال الشامل - بكري محمد</span>
+                <div class="flex items-center gap-1.5">
+                    <select id="invoice-mode-select" onchange="applyInvoiceMode()" class="bg-emerald-900 text-emerald-200 text-[11px] font-bold px-2 py-1 rounded-lg border border-emerald-700 focus:outline-none">
+                        <option value="archive">ملف أرشيف (شامل)</option>
+                        <option value="customer">إشعار للزبون (خصوصية)</option>
+                    </select>
+                    <select id="print-size-select" onchange="applyPrintSize()" class="bg-stone-800 text-amber-300 text-[11px] font-bold px-2 py-1 rounded-lg border border-stone-700 focus:outline-none">
+                        <option value="thermal-a4">أفقي / A5 (موصى به للصورة)</option>
+                        <option value="thermal-80">حراري 80mm</option>
+                        <option value="thermal-58">حراري 58mm</option>
+                    </select>
+                    <button onclick="closeInvoiceModal()" class="text-stone-400 hover:text-white cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="invoice-print-area" class="thermal-a4 p-5 text-slate-800 space-y-3.5 mx-auto bg-white">
+                <div class="flex items-center justify-between border-b-2 border-amber-500 pb-2.5">
+                    <div>
+                        <h2 class="text-lg font-extrabold text-slate-900">جواهر للذهب</h2>
+                        <p id="inv-doc-type" class="text-[11px] font-extrabold text-amber-700">فاتورة مبيعات ذهب — بكري محمد</p>
+                    </div>
+                    <div class="text-left text-xs">
+                        <span class="block text-slate-400 text-[10px]">رقم السند: <strong id="inv-acc-num" class="text-slate-900">#0000</strong></span>
+                        <span class="block text-slate-400 text-[10px]">التاريخ: <strong id="inv-date" class="text-slate-800">2026-01-01</strong></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+                    <div class="sm:col-span-7 space-y-2.5">
+                        <div class="space-y-1 text-xs bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">العميل:</span>
+                                <span id="inv-customer" class="font-bold text-slate-900">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">الهاتف:</span>
+                                <span id="inv-phone" class="font-bold text-slate-800">-</span>
+                            </div>
+                            <div id="inv-nid-row" class="hidden flex justify-between text-rose-800 bg-rose-50 px-2 py-0.5 rounded">
+                                <span>الهوية:</span>
+                                <span id="inv-nid" class="font-bold">-</span>
+                            </div>
+                            <div id="inv-bank-row" class="hidden flex justify-between text-rose-800 bg-rose-50 px-2 py-0.5 rounded">
+                                <span>حساب التحويل:</span>
+                                <span id="inv-bank" class="font-bold">-</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">طريقة الدفع:</span>
+                                <span id="inv-payment" class="font-bold text-amber-700">-</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-3 space-y-1.5 text-xs">
+                            <div class="flex justify-between font-bold text-slate-800 border-b border-amber-200/60 pb-1">
+                                <span id="inv-item">-</span>
+                                <span id="inv-karat">عيار 21</span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1 text-center py-1 bg-white rounded-lg border border-amber-100">
+                                <div>
+                                    <span class="block text-[9px] text-slate-400">القائم</span>
+                                    <span id="inv-gross-weight" class="font-bold">0 جم</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] text-rose-400">الفصوص</span>
+                                    <span id="inv-stone-weight" class="font-bold text-rose-600">0 جم</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] text-teal-600">الصافي</span>
+                                    <span id="inv-weight" class="font-extrabold text-teal-700">0 جم</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>سعر الجرام:</span>
+                                <span id="inv-gram-price" class="font-semibold">0</span>
+                            </div>
+                            <div id="inv-making-row" class="flex justify-between text-slate-600">
+                                <span>المصنعية:</span>
+                                <span id="inv-making" class="font-semibold">0</span>
+                            </div>
+                            <div id="inv-exchange-row" class="hidden justify-between text-rose-700 font-bold border-t border-dashed border-amber-300 pt-1">
+                                <span id="inv-exchange-label">خصم ذهب قديم:</span>
+                                <span id="inv-exchange-val">-0</span>
+                            </div>
+                            <div class="flex justify-between text-sm font-extrabold text-slate-900 border-t border-amber-300 pt-1.5 mt-1">
+                                <span id="inv-total-label">الإجمالي:</span>
+                                <span id="inv-total" class="text-amber-700">0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="inv-images-grid" class="sm:col-span-5 space-y-2">
+                        <div id="inv-gold-container" class="hidden text-center bg-amber-50/40 p-2 rounded-xl border border-amber-200">
+                            <p class="text-[10px] font-bold text-amber-800 mb-1">صورة القطعة الذهبية</p>
+                            <img id="inv-gold-img" src="" alt="القطعة الذهبية" class="max-h-28 w-full rounded-lg border border-amber-300 object-contain bg-white">
+                        </div>
+                        <div id="inv-receipt-container" class="hidden text-center bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <p class="text-[10px] font-bold text-slate-600 mb-1">إشعار التحويل / الفاتورة</p>
+                            <img id="inv-receipt-img" src="" alt="إشعار التحويل" class="max-h-28 w-full rounded-lg border border-slate-200 object-contain bg-white">
+                        </div>
+                        <div id="inv-id-container" class="hidden text-center bg-rose-50/50 p-2 rounded-xl border border-rose-200">
+                            <p class="text-[10px] font-bold text-rose-700 mb-1">إثبات الهوية</p>
+                            <img id="inv-id-img" src="" alt="إثبات الهوية" class="max-h-28 w-full rounded-lg border border-rose-200 object-contain bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-[10px] text-slate-400 pt-2 border-t border-slate-100">
+                    <p>نشكر تعاملكم مع جواهر للذهب — بكري محمد</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-5 py-3.5 border-t border-slate-100 space-y-2 no-print">
+                <button onclick="shareInvoiceImageToWhatsApp()" id="btn-share-img-wa" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-2.5 px-3 rounded-xl text-xs flex items-center justify-center gap-2 transition cursor-pointer shadow">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span>إرسال صورة الإيصال الكاملة عبر واتساب</span>
+                </button>
+                <div class="grid grid-cols-3 gap-2">
+                    <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold py-2 px-2 rounded-xl text-xs flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>طباعة</span>
+                    </button>
+                    <button onclick="downloadInvoiceImage()" id="btn-save-img" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 px-2 rounded-xl text-xs flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i data-lucide="image-down" class="w-4 h-4"></i>
+                        <span>حفظ PNG</span>
+                    </button>
+                    <button onclick="shareCurrentInvoiceToWhatsApp()" class="bg-teal-700 hover:bg-teal-800 text-white font-bold py-2 px-2 rounded-xl text-xs flex items-center justify-center gap-1 transition cursor-pointer">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>نص واتساب</span>
+                    </button>
+                </div>
+                <button onclick="copyCurrentInvoiceText()" class="w-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-slate-500"></i>
+                    <span>نسخ نص الإيصال للمشاركة</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إعدادات واتساب -->
+    <div id="whatsapp-modal" class="hidden fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="bg-emerald-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>إعدادات الإرسال عبر واتساب</span>
+                </span>
+                <button onclick="closeWhatsAppSettings()" class="text-emerald-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">رقم هاتف الأرشيف / المحل (مع مفتاح الدولة)</label>
+                    <input type="tel" id="wa-archive-phone" placeholder="مثال: 249912345678"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                    <p class="text-[11px] text-slate-400 mt-1">أدخل الرقم بدون علامة + (مثل 249 للسودان أو 973 للبحرين)</p>
+                </div>
+                <div class="flex items-center justify-between bg-emerald-50 p-3 rounded-xl border border-emerald-100">
+                    <span class="font-bold text-emerald-900">فتح واتساب تلقائياً بعد كل عملية:</span>
+                    <input type="checkbox" id="wa-auto-send" class="w-4 h-4 accent-emerald-600 cursor-pointer">
+                </div>
+                <button onclick="saveWhatsAppSettings()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    حفظ الإعدادات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الربط السحابي (Google Sheets) -->
+    <div id="cloud-modal" class="hidden fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="bg-sky-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="cloud" class="w-4 h-4"></i>
+                    <span>المزامنة السحابية مع Google Sheets</span>
+                </span>
+                <button onclick="closeCloudSettings()" class="text-sky-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-sky-900 space-y-1">
+                    <p class="font-bold">احفظ فواتيرك تلقائياً في حسابك على Google Drive:</p>
+                    <p class="text-[11px] text-sky-700">الصق رابط تطبيق الويب (Google Apps Script Web App URL) لتفعيل الحفظ التلقائي والاستعادة.</p>
+                </div>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">رابط Google Apps Script Web App</label>
+                    <input type="url" id="cloud-script-url" placeholder="https://script.google.com/macros/s/.../exec"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-400">
+                </div>
+                <button onclick="saveCloudSettings()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+                    حفظ الرابط وتفعيل المزامنة
+                </button>
+                <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                    <button onclick="syncAllRecordsToCloud()" id="btn-sync-up" class="bg-slate-800 hover:bg-slate-900 text-white font-bold py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
+                        <span>رفع كل السجلات</span>
+                    </button>
+                    <button onclick="restoreRecordsFromCloud()" id="btn-sync-down" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2 px-2 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                        <i data-lucide="download-cloud" class="w-4 h-4"></i>
+                        <span>استعادة من السحابة</span>
+                    </button>
+                </div>
+                <p id="cloud-sync-feedback" class="hidden text-center font-bold py-1.5 rounded-lg"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إعدادات قفل PIN -->
+    <div id="pin-modal" class="hidden fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden">
+            <div class="bg-rose-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>حماية التطبيق برقم سري (PIN)</span>
+                </span>
+                <button onclick="closePinSettings()" class="text-rose-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-slate-600">عند تعيين رمز سري، سيُطلب إدخاله عند فتح التطبيق لحماية بيانات المحل والعملاء.</p>
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">الرمز السري الجديد (4 إلى 8 أرقام)</label>
+                    <input type="password" id="new-pin-input" inputmode="numeric" maxlength="8" placeholder="مثال: 1234"
+                        class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-rose-400">
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="savePinSetting()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl transition cursor-pointer">
+                        تفعيل / تحديث الرمز
+                    </button>
+                    <button onclick="disablePinSetting()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
+                        إلغاء القفل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إدارة المخزون والأوزان -->
+    <div id="inventory-modal" class="hidden fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-8">
+            <div class="bg-amber-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="boxes" class="w-4 h-4"></i>
+                    <span>إدارة المخزون والأوزان حسب العيار</span>
+                </span>
+                <button onclick="closeInventoryModal()" class="text-amber-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <p class="text-slate-600">أدخل الرصيد الافتتاحي بالجرام لكل عيار، وسيقوم النظام بإضافة المشتريات والذهب القديم وطرح المبيعات تلقائياً:</p>
+                <div id="inventory-karat-list" class="space-y-2.5"></div>
+                <button onclick="saveOpeningInventory()" class="w-full champagne-btn font-extrabold py-2.5 rounded-xl transition cursor-pointer shadow">
+                    حفظ الأرصدة الافتتاحية وتحديث المخزون
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تقرير إغلاق اليوم -->
+    <div id="daily-report-modal" class="hidden fixed inset-0 bg-stone-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl overflow-hidden my-8">
+            <div class="bg-teal-800 text-white px-5 py-3.5 flex items-center justify-between">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span>تقرير إغلاق اليوم (Z-Report)</span>
+                </span>
+                <button onclick="closeDailyReportModal()" class="text-teal-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4 text-xs">
+                <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                    <span class="font-bold text-slate-700">اختر تاريخ التقرير:</span>
+                    <input type="date" id="report-date-picker" onchange="renderDailyReport()" class="px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg font-bold">
+                </div>
+                <div id="daily-report-content" class="space-y-3"></div>
+                <button onclick="copyDailyReportText()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>نسخ ملخص اليوم لإرساله عبر واتساب</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="fixed bottom-20 lg:bottom-5 left-5 bg-stone-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 z-50 no-print">
+        <i data-lucide="check-circle" class="w-4 h-4 text-amber-400"></i>
+        <span id="toast-msg">تمت العملية بنجاح</span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'bahrain_gold_transactions_v2';
+        const PRICES_KEY = 'bahrain_gold_prices_v1';
+        const WA_SETTINGS_KEY = 'bahrain_gold_wa_settings_v1';
+        const CLOUD_URL_KEY = 'bahrain_gold_cloud_url_v1';
+        const PIN_CODE_KEY = 'bahrain_gold_pin_v1';
+        const OPENING_INV_KEY = 'bahrain_gold_opening_inv_v1';
+        const THEME_KEY = 'bahrain_gold_theme_v1';
+
+        let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        let refPrices = JSON.parse(localStorage.getItem(PRICES_KEY)) || { sell: 85000, buy: 80000 };
+        let waSettings = JSON.parse(localStorage.getItem(WA_SETTINGS_KEY)) || { archivePhone: '', autoSend: false };
+        let cloudUrl = localStorage.getItem(CLOUD_URL_KEY) || '';
+        let appPin = localStorage.getItem(PIN_CODE_KEY) || '';
+        let openingInventory = JSON.parse(localStorage.getItem(OPENING_INV_KEY)) || { '21': 0, '24': 0, '18': 0, 'كسر': 0 };
+
+        let currentGoldImage = '';
+        let currentReceiptImage = '';
+        let currentIdImage = '';
+        let currentReceiptHash = '';
+        let activeInvoiceRecord = null;
+        let invoiceMode = 'archive';
+
+        function computeQuickImageHash(dataUrl) {
+            if (!dataUrl) return '';
+            let hash = 0;
+            const step = Math.max(1, Math.floor(dataUrl.length / 4000));
+            for (let i = 0; i < dataUrl.length; i += step) {
+                hash = ((hash << 5) - hash) + dataUrl.charCodeAt(i);
+                hash |= 0;
+            }
+            return `${dataUrl.length}_${hash}`;
+        }
+
+        function applyWatermarkToDataUrl(dataUrl, watermarkText) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    ctx.save();
+                    ctx.translate(canvas.width / 2, canvas.height / 2);
+                    ctx.rotate(-0.42);
+                    ctx.font = `bold ${Math.max(18, Math.round(canvas.width / 14))}px Cairo, sans-serif`;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                    ctx.strokeStyle = 'rgba(19, 42, 36, 0.25)';
+                    ctx.lineWidth = 2;
+                    ctx.textAlign = 'center';
+                    ctx.strokeText(watermarkText, 0, 0);
+                    ctx.fillText(watermarkText, 0, 0);
+                    ctx.restore();
+                    resolve(canvas.toDataURL('image/jpeg', 0.78));
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applySavedTheme();
+            checkPinLockOnLoad();
+            lucide.createIcons();
+            const today = new Date().toISOString().slice(0, 10);
+            document.getElementById('sale-date').value = today;
+            document.getElementById('report-date-picker').value = today;
+            document.getElementById('ref-sell-price').value = refPrices.sell;
+            document.getElementById('ref-buy-price').value = refPrices.buy;
+            if (document.getElementById('mobile-ref-sell')) {
+                document.getElementById('mobile-ref-sell').value = refPrices.sell;
+                document.getElementById('mobile-ref-buy').value = refPrices.buy;
+            }
+            document.getElementById('gram-price').value = refPrices.sell;
+            document.getElementById('old-gold-price').value = refPrices.buy;
+            generateNextAccountNumber();
+            updateCloudButtonBadge();
+            updateCustomerDatalist();
+            renderTable();
+            updateStats();
+            calculateTotal();
+        });
+
+        document.addEventListener('click', (e) => {
+            const dropdown = document.getElementById('tools-dropdown');
+            if (!dropdown || dropdown.classList.contains('hidden')) return;
+            const clickedInside = e.target.closest('#tools-dropdown') || e.target.closest('button[onclick*="toggleToolsMenu"]');
+            if (!clickedInside) dropdown.classList.add('hidden');
+        });
+
+        function applySavedTheme() {
+            if (localStorage.getItem(THEME_KEY) === 'dark') document.body.classList.add('dark-theme');
+        }
+
+        function toggleDarkTheme() {
+            document.body.classList.toggle('dark-theme');
+            localStorage.setItem(THEME_KEY, document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+        }
+
+        function toggleToolsMenu() { document.getElementById('tools-dropdown').classList.toggle('hidden'); }
+        function scrollToSection(id) { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth' }); }
+
+        function syncMobilePriceInputs(type, val) {
+            if (type === 'sell') document.getElementById('ref-sell-price').value = val;
+            else document.getElementById('ref-buy-price').value = val;
+            updateReferencePrices();
+        }
+
+        function checkPinLockOnLoad() {
+            if (appPin) {
+                document.getElementById('pin-lock-screen').classList.remove('hidden');
+                setTimeout(() => document.getElementById('pin-unlock-input').focus(), 100);
+            }
+        }
+
+        function attemptUnlockPin() {
+            const entered = document.getElementById('pin-unlock-input').value.trim();
+            if (entered === appPin) {
+                document.getElementById('pin-lock-screen').classList.add('hidden');
+                document.getElementById('pin-unlock-error').classList.add('hidden');
+                document.getElementById('pin-unlock-input').value = '';
+            } else {
+                document.getElementById('pin-unlock-error').classList.remove('hidden');
+            }
+        }
+
+        document.getElementById('pin-unlock-input').addEventListener('keyup', (e) => { if (e.key === 'Enter') attemptUnlockPin(); });
+        function openPinSettings() { document.getElementById('new-pin-input').value = appPin; document.getElementById('pin-modal').classList.remove('hidden'); }
+        function closePinSettings() { document.getElementById('pin-modal').classList.add('hidden'); }
+
+        function savePinSetting() {
+            const val = document.getElementById('new-pin-input').value.trim();
+            if (!/^\d{4,8}$/.test(val)) return alert('يرجى إدخال رمز سري مكون من 4 إلى 8 أرقام فقط.');
+            appPin = val;
+            localStorage.setItem(PIN_CODE_KEY, appPin);
+            closePinSettings();
+            showToast('تم تفعيل قفل التطبيق برمز PIN');
+        }
+
+        function disablePinSetting() { appPin = ''; localStorage.removeItem(PIN_CODE_KEY); closePinSettings(); showToast('تم إلغاء قفل التطبيق'); }
+
+        function exportFullBackupJSON() {
+            const backupPayload = { app: 'BakriMohamedGoldPOS', version: 4.2, exportedAt: new Date().toISOString(), refPrices, waSettings, cloudUrl, openingInventory, transactions };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `نسخة_احتياطية_بكري_محمد_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تنزيل ملف النسخة الاحتياطية (JSON)');
+        }
+
+        function importFullBackupJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (!parsed || !Array.isArray(parsed.transactions)) return alert('ملف النسخة الاحتياطية غير صالح.');
+                    if (!confirm(`سيتم استعادة ${parsed.transactions.length} عملية ودمجها مع السجل الحالي. هل تريد المتابعة؟`)) return;
+                    const existingIds = new Set(transactions.map(t => String(t.id)));
+                    let addedCount = 0;
+                    parsed.transactions.forEach(rec => { if (!existingIds.has(String(rec.id))) { transactions.push(rec); addedCount++; } });
+                    transactions.sort((a, b) => Number(b.id) - Number(a.id));
+                    saveTransactions();
+                    if (parsed.refPrices) { refPrices = parsed.refPrices; localStorage.setItem(PRICES_KEY, JSON.stringify(refPrices)); }
+                    if (parsed.openingInventory) { openingInventory = parsed.openingInventory; localStorage.setItem(OPENING_INV_KEY, JSON.stringify(openingInventory)); }
+                    renderTable(); updateStats(); generateNextAccountNumber();
+                    showToast(`تمت استعادة ${addedCount} عملية بنجاح`);
+                } catch (err) { alert('حدث خطأ أثناء قراءة الملف: ' + err.message); }
+                finally { event.target.value = ''; }
+            };
+            reader.readAsText(file);
+        }
+
+        function setTransactionType(type) {
+            document.getElementById('transaction-type').value = type;
+            const tabSell = document.getElementById('tab-sell');
+            const tabExchange = document.getElementById('tab-exchange');
+            const tabBuy = document.getElementById('tab-buy');
+            const banner = document.getElementById('form-banner');
+            const modeTitle = document.getElementById('form-mode-title');
+            const modeBadge = document.getElementById('form-mode-badge');
+            const exchangeBox = document.getElementById('exchange-old-gold-box');
+            const buyFields = document.getElementById('buy-extra-fields');
+            const idPhotoWrapper = document.getElementById('id-photo-wrapper');
+            const makingWrapper = document.getElementById('making-fee-wrapper');
+            const totalBox = document.getElementById('total-box');
+            const totalLabel = document.getElementById('total-label');
+            const totalPreview = document.getElementById('total-preview');
+            const submitBtn = document.getElementById('submit-btn');
+            const submitText = document.getElementById('submit-btn-text');
+
+            const baseTab = 'py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer text-slate-500 hover:bg-amber-500/10';
+            tabSell.className = baseTab; tabExchange.className = baseTab; tabBuy.className = baseTab;
+
+            if (type === 'sell') {
+                tabSell.className = 'py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer bg-amber-500/20 text-amber-900 border-b-2 border-amber-600';
+                banner.className = 'bg-amber-500/15 border-b border-amber-300/40 px-5 py-3 flex items-center justify-between';
+                modeTitle.textContent = 'تسجيل فاتورة بيع جديدة'; modeBadge.textContent = 'وارد إلى المحل';
+                exchangeBox.classList.add('hidden'); buyFields.classList.add('hidden'); idPhotoWrapper.classList.add('hidden'); makingWrapper.classList.remove('opacity-40');
+                totalLabel.textContent = 'المبلغ المستلم من الزبون';
+                submitBtn.className = 'w-full champagne-btn font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer mt-2';
+                submitText.textContent = 'حفظ فاتورة البيع وإصدار الإيصال';
+                document.getElementById('gram-price').value = refPrices.sell;
+            } else if (type === 'exchange') {
+                tabExchange.className = 'py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer bg-amber-600/20 text-amber-950 border-b-2 border-amber-700';
+                banner.className = 'bg-amber-600/15 border-b border-amber-400/50 px-5 py-3 flex items-center justify-between';
+                modeTitle.textContent = 'فاتورة استبدال ذهب (قديم بجديد)'; modeBadge.textContent = 'مبادلة + فرق';
+                exchangeBox.classList.remove('hidden'); buyFields.classList.remove('hidden'); idPhotoWrapper.classList.remove('hidden'); makingWrapper.classList.remove('opacity-40');
+                totalLabel.textContent = 'صافي الفرق المطلوب';
+                submitBtn.className = 'w-full champagne-btn font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer mt-2';
+                submitText.textContent = 'حفظ فاتورة الاستبدال وإصدار الإيصال';
+                document.getElementById('gram-price').value = refPrices.sell;
+                document.getElementById('old-gold-price').value = refPrices.buy;
+            } else {
+                tabBuy.className = 'py-3 px-2 font-extrabold text-xs flex items-center justify-center gap-1 transition cursor-pointer bg-rose-500/15 text-rose-800 border-b-2 border-rose-600';
+                banner.className = 'bg-rose-500/15 border-b border-rose-300/40 px-5 py-3 flex items-center justify-between';
+                modeTitle.textContent = 'تسجيل سند شراء ذهب من عميل'; modeBadge.textContent = 'صادر من المحل';
+                exchangeBox.classList.add('hidden'); buyFields.classList.remove('hidden'); idPhotoWrapper.classList.remove('hidden'); makingWrapper.classList.add('opacity-40');
+                document.getElementById('making-fee').value = 0;
+                totalLabel.textContent = 'المبلغ المدفوع للبائع';
+                submitBtn.className = 'w-full bg-rose-700 hover:bg-rose-800 text-white font-extrabold py-3.5 px-4 rounded-2xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer mt-2';
+                submitText.textContent = 'حفظ سند الشراء وإصدار الإيصال';
+                document.getElementById('gram-price').value = refPrices.buy;
+            }
+            lucide.createIcons();
+            generateNextAccountNumber();
+            calculateTotal();
+        }
+
+        function updateReferencePrices() {
+            const sellVal = parseFloat(document.getElementById('ref-sell-price').value) || 0;
+            const buyVal = parseFloat(document.getElementById('ref-buy-price').value) || 0;
+            refPrices = { sell: sellVal, buy: buyVal };
+            localStorage.setItem(PRICES_KEY, JSON.stringify(refPrices));
+            if (document.getElementById('mobile-ref-sell')) {
+                document.getElementById('mobile-ref-sell').value = sellVal;
+                document.getElementById('mobile-ref-buy').value = buyVal;
+            }
+            const currentType = document.getElementById('transaction-type').value;
+            document.getElementById('gram-price').value = currentType === 'buy' ? buyVal : sellVal;
+            document.getElementById('old-gold-price').value = buyVal;
+            calculateTotal();
+            showToast('تم تحديث الأسعار المرجعية');
+        }
+
+        function generateNextAccountNumber() {
+            const type = document.getElementById('transaction-type').value;
+            const prefix = type === 'buy' ? 'B-' : (type === 'exchange' ? 'E-' : 'S-');
+            const sameType = transactions.filter(t => t.type === type);
+            let nextNum = 1001;
+            if (sameType.length > 0) {
+                const nums = sameType.map(s => { const m = String(s.accountNumber).match(/\d+/); return m ? parseInt(m[0], 10) : 1000; });
+                nextNum = Math.max(...nums) + 1;
+            }
+            document.getElementById('account-number').value = `${prefix}${nextNum}`;
+        }
+
+        const grossInput = document.getElementById('gross-weight');
+        const stoneInput = document.getElementById('stone-weight');
+        const netInput = document.getElementById('net-weight');
+        const priceInput = document.getElementById('gram-price');
+        const makingInput = document.getElementById('making-fee');
+        const totalPreview = document.getElementById('total-preview');
+
+        function calculateTotal() {
+            const type = document.getElementById('transaction-type').value;
+            const gross = parseFloat(grossInput.value) || 0;
+            const stone = parseFloat(stoneInput.value) || 0;
+            const net = Math.max(0, gross - stone);
+            netInput.value = net.toFixed(2);
+            const price = parseFloat(priceInput.value) || 0;
+            const makingVal = parseFloat(makingInput.value) || 0;
+            const makingType = document.getElementById('making-fee-type') ? document.getElementById('making-fee-type').value : 'total';
+            const effectiveMaking = makingType === 'perGram' ? (makingVal * net) : makingVal;
+            const newGoldTotal = (net * price) + effectiveMaking;
+
+            if (type === 'exchange') {
+                const oldW = parseFloat(document.getElementById('old-gold-weight').value) || 0;
+                const oldP = parseFloat(document.getElementById('old-gold-price').value) || 0;
+                const oldVal = oldW * oldP;
+                document.getElementById('old-gold-value-preview').textContent = formatNumber(oldVal);
+                const weightDiff = net - oldW;
+                const flowEl = document.getElementById('exchange-weight-flow');
+                if (flowEl) flowEl.textContent = weightDiff >= 0 ? `دخول ذهب صافي للمحل: +${weightDiff.toFixed(2)} جم` : `خروج ذهب صافي من المحل: ${weightDiff.toFixed(2)} جم`;
+                const diff = newGoldTotal - oldVal;
+                const label = document.getElementById('total-label');
+                if (diff >= 0) { label.textContent = 'يدفعه الزبون (فرق)'; totalPreview.textContent = formatNumber(diff); }
+                else { label.textContent = 'يُدفع للزبون (فرق)'; totalPreview.textContent = `- ${formatNumber(Math.abs(diff))}`; }
+            } else {
+                totalPreview.textContent = formatNumber(newGoldTotal);
+            }
+        }
+
+        [grossInput, stoneInput, priceInput, makingInput].forEach(el => el.addEventListener('input', calculateTotal));
+
+        function handleImageUpload(event, target) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 850;
+                    let w = img.width, h = img.height;
+                    if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                    if (target === 'gold') {
+                        currentGoldImage = compressed; document.getElementById('gold-preview-img').src = compressed; document.getElementById('gold-preview-box').classList.remove('hidden'); showToast('تم إرفاق صورة القطعة الذهبية');
+                    } else if (target === 'receipt') {
+                        currentReceiptImage = compressed; currentReceiptHash = computeQuickImageHash(compressed);
+                        document.getElementById('receipt-preview-img').src = compressed; document.getElementById('receipt-preview-box').classList.remove('hidden');
+                        const isDup = transactions.some(t => t.receiptHash && t.receiptHash === currentReceiptHash);
+                        const warnEl = document.getElementById('receipt-duplicate-warning');
+                        if (isDup) { warnEl.classList.remove('hidden'); showToast('تنبيه: صورة إشعار مكررة'); } else { warnEl.classList.add('hidden'); showToast('تم إرفاق صورة الإشعار'); }
+                    } else {
+                        applyWatermarkToDataUrl(compressed, 'جواهر للذهب - بكري محمد').then((watermarked) => {
+                            currentIdImage = watermarked; document.getElementById('id-preview-img').src = watermarked; document.getElementById('id-preview-box').classList.remove('hidden'); showToast('تم التقاط الهوية وإضافة الختم المائي');
+                        });
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearImage(target) {
+            if (target === 'gold') { currentGoldImage = ''; document.getElementById('gold-camera').value = ''; document.getElementById('gold-gallery').value = ''; document.getElementById('gold-preview-box').classList.add('hidden'); }
+            else if (target === 'receipt') { currentReceiptImage = ''; currentReceiptHash = ''; document.getElementById('receipt-camera').value = ''; document.getElementById('receipt-gallery').value = ''; document.getElementById('receipt-preview-box').classList.add('hidden'); document.getElementById('receipt-duplicate-warning').classList.add('hidden'); }
+            else { currentIdImage = ''; document.getElementById('id-camera').value = ''; document.getElementById('id-camera-inline').value = ''; document.getElementById('id-gallery').value = ''; document.getElementById('id-preview-box').classList.add('hidden'); }
+        }
+
+        document.getElementById('sale-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const type = document.getElementById('transaction-type').value;
+            const grossWeight = parseFloat(grossInput.value) || 0;
+            const stoneWeight = parseFloat(stoneInput.value) || 0;
+            const weight = Math.max(0, grossWeight - stoneWeight);
+            if (weight <= 0) return alert('يجب أن يكون الوزن الصافي أكبر من صفر.');
+
+            const gramPrice = parseFloat(priceInput.value) || 0;
+            const makingVal = type === 'buy' ? 0 : (parseFloat(makingInput.value) || 0);
+            const makingType = document.getElementById('making-fee-type') ? document.getElementById('making-fee-type').value : 'total';
+            const makingFee = makingType === 'perGram' ? (makingVal * weight) : makingVal;
+            const newGoldTotal = (weight * gramPrice) + makingFee;
+
+            let oldGold = null, totalAmount = newGoldTotal;
+            if (type === 'exchange') {
+                const oldW = parseFloat(document.getElementById('old-gold-weight').value) || 0;
+                const oldP = parseFloat(document.getElementById('old-gold-price').value) || 0;
+                const oldK = document.getElementById('old-gold-karat').value;
+                const oldVal = oldW * oldP;
+                oldGold = { karat: oldK, weight: oldW, price: oldP, value: oldVal };
+                totalAmount = newGoldTotal - oldVal;
+            }
+
+            const newRecord = {
+                id: Date.now(), type,
+                accountNumber: document.getElementById('account-number').value.trim(),
+                date: document.getElementById('sale-date').value,
+                customerName: document.getElementById('customer-name').value.trim(),
+                customerPhone: document.getElementById('customer-phone').value.trim(),
+                nationalId: type !== 'sell' ? document.getElementById('national-id').value.trim() : '',
+                bankAccountInfo: type !== 'sell' ? document.getElementById('bank-account-info').value.trim() : '',
+                itemDescription: document.getElementById('item-description').value.trim(),
+                sku: document.getElementById('item-sku').value.trim(),
+                goldKarat: document.getElementById('gold-karat').value,
+                grossWeight, stoneWeight, weight, gramPrice, makingFee, oldGold, totalAmount,
+                paymentMethod: document.getElementById('payment-method').value,
+                goldImage: currentGoldImage, receiptImage: currentReceiptImage, receiptHash: currentReceiptHash,
+                idImage: type !== 'sell' ? currentIdImage : ''
+            };
+
+            transactions.unshift(newRecord);
+            saveTransactions(); renderTable(); updateStats(); updateCustomerDatalist();
+            if (cloudUrl) sendRecordToCloud(newRecord);
+
+            ['customer-name', 'customer-phone', 'national-id', 'bank-account-info', 'item-description', 'item-sku'].forEach(id => document.getElementById(id).value = '');
+            document.getElementById('old-gold-weight').value = '0';
+            grossInput.value = ''; stoneInput.value = '0'; netInput.value = '0.00'; makingInput.value = '0';
+            clearImage('gold'); clearImage('receipt'); clearImage('id');
+            calculateTotal(); generateNextAccountNumber();
+            showToast('تم حفظ السند وإصدار الإيصال الشامل');
+            viewInvoice(newRecord.id);
+            if (waSettings.autoSend) setTimeout(() => shareRecordToWhatsApp(newRecord), 450);
+        });
+
+        function saveTransactions() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); }
+            catch (err) { alert('ذاكرة المتصفح ممتلئة بسبب الصور. صدّر نسخة JSON واحذف السجلات القديمة.'); }
+        }
+
+        function formatNumber(num) { return Number(num).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+
+        function renderTable() {
+            const tbody = document.getElementById('sales-table-body');
+            const emptyState = document.getElementById('empty-state');
+            const searchTerm = document.getElementById('search-input').value.toLowerCase().trim();
+            const filterType = document.getElementById('filter-type').value;
+            const filterDate = document.getElementById('filter-date').value;
+
+            const filtered = transactions.filter(item => {
+                const matchesSearch = !searchTerm || item.accountNumber.toLowerCase().includes(searchTerm) || item.customerName.toLowerCase().includes(searchTerm) || item.customerPhone.includes(searchTerm) || (item.sku && item.sku.toLowerCase().includes(searchTerm)) || item.itemDescription.toLowerCase().includes(searchTerm);
+                return matchesSearch && (filterType === 'all' || item.type === filterType) && (!filterDate || item.date === filterDate);
+            });
+
+            document.getElementById('records-count').textContent = `${filtered.length} عملية`;
+            if (filtered.length === 0) { tbody.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = filtered.map(item => {
+                const isBuy = item.type === 'buy', isEx = item.type === 'exchange';
+                const badge = isBuy ? `<span class="inline-block text-[10px] bg-rose-500/15 text-rose-700 font-extrabold px-2 py-0.5 rounded-full">شراء</span>` : (isEx ? `<span class="inline-block text-[10px] bg-amber-500/20 text-amber-900 font-extrabold px-2 py-0.5 rounded-full">استبدال</span>` : `<span class="inline-block text-[10px] bg-teal-500/15 text-teal-700 font-extrabold px-2 py-0.5 rounded-full">بيع</span>`);
+                const amountClass = isBuy ? 'text-rose-600' : (item.totalAmount < 0 ? 'text-rose-600' : 'text-teal-700');
+                const sign = isBuy ? '-' : (item.totalAmount < 0 ? '' : '+');
+                return `<tr class="hover:bg-amber-500/10 transition"><td class="py-3 px-4"><div class="flex items-center gap-1.5">${badge}<span class="font-extrabold text-amber-800">${item.accountNumber}</span></div><div class="text-[11px] text-slate-400 mt-0.5">${item.date}</div></td><td class="py-3 px-4"><div class="font-bold">${item.customerName}</div><div class="text-xs text-slate-500">${item.customerPhone}</div></td><td class="py-3 px-4"><div class="font-semibold">${item.itemDescription} <span class="text-xs bg-amber-500/20 text-amber-900 px-1.5 py-0.5 rounded font-bold">${item.goldKarat}</span></div><div class="text-xs text-slate-500 mt-0.5">صافي: <strong class="text-teal-700">${item.weight} جم</strong>${isEx && item.oldGold ? ` <span class="text-amber-700">(قديم: ${item.oldGold.weight} جم)</span>` : ''}</div></td><td class="py-3 px-4"><div class="font-extrabold ${amountClass}" dir="ltr">${sign} ${formatNumber(item.totalAmount)}</div><span class="inline-block text-[10px] bg-slate-500/15 text-slate-600 px-2 py-0.5 rounded-full mt-0.5">${item.paymentMethod}</span></td><td class="py-3 px-4 text-center"><div class="flex items-center justify-center gap-1"><button onclick="viewInvoice(${item.id})" class="p-1.5 text-amber-700 hover:bg-amber-500/20 rounded-xl cursor-pointer" title="معاينة"><i data-lucide="eye" class="w-4 h-4"></i></button><button onclick="shareRecordById(${item.id})" class="p-1.5 text-emerald-700 hover:bg-emerald-500/20 rounded-xl cursor-pointer" title="واتساب"><i data-lucide="send" class="w-4 h-4"></i></button><button onclick="deleteRecord(${item.id})" class="p-1.5 text-rose-600 hover:bg-rose-500/20 rounded-xl cursor-pointer" title="حذف"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div></td></tr>`;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        ['search-input', 'filter-type', 'filter-date'].forEach(id => document.getElementById(id).addEventListener('input', renderTable));
+
+        function updateStats() {
+            const totalSales = transactions.filter(t => t.type !== 'buy').reduce((sum, item) => sum + Math.max(0, item.totalAmount), 0);
+            const totalPurchases = transactions.filter(t => t.type === 'buy').reduce((sum, item) => sum + item.totalAmount, 0) + transactions.filter(t => t.type === 'exchange' && t.totalAmount < 0).reduce((sum, item) => sum + Math.abs(item.totalAmount), 0);
+            const netBalance = transactions.reduce((sum, item) => sum + (item.type === 'buy' ? -item.totalAmount : item.totalAmount), 0);
+            const soldWeight = transactions.filter(t => t.type !== 'buy').reduce((sum, item) => sum + item.weight, 0);
+            const boughtWeight = transactions.filter(t => t.type === 'buy').reduce((sum, item) => sum + item.weight, 0) + transactions.filter(t => t.type === 'exchange' && t.oldGold).reduce((sum, item) => sum + (item.oldGold.weight || 0), 0);
+            const totalOpeningWeight = Object.values(openingInventory).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+            const netInventoryWeight = totalOpeningWeight + boughtWeight - soldWeight;
+            document.getElementById('stat-total-sales').textContent = formatNumber(totalSales);
+            document.getElementById('stat-total-purchases').textContent = formatNumber(totalPurchases);
+            document.getElementById('stat-net-balance').textContent = formatNumber(netBalance);
+            document.getElementById('stat-net-inventory').textContent = `${netInventoryWeight.toFixed(2)} جم`;
+            document.getElementById('stat-total-weight').textContent = `مباع ${soldWeight.toFixed(1)} / مشترى ${boughtWeight.toFixed(1)}`;
+        }
+
+        function updateCustomerDatalist() {
+            const datalist = document.getElementById('customer-names-list');
+            if (!datalist) return;
+            const uniqueNames = [...new Set(transactions.map(t => t.customerName).filter(Boolean))];
+            datalist.innerHTML = uniqueNames.map(name => `<option value="${name}">`).join('');
+        }
+
+        function autofillCustomerDetails(name) {
+            const badge = document.getElementById('customer-loyalty-badge');
+            if (!name || !name.trim()) { if (badge) badge.classList.add('hidden'); return; }
+            const matches = transactions.filter(t => t.customerName === name.trim());
+            const match = matches[0];
+            if (match) {
+                if (!document.getElementById('customer-phone').value) document.getElementById('customer-phone').value = match.customerPhone || '';
+                if (match.nationalId && !document.getElementById('national-id').value) document.getElementById('national-id').value = match.nationalId;
+                if (match.bankAccountInfo && !document.getElementById('bank-account-info').value) document.getElementById('bank-account-info').value = match.bankAccountInfo;
+                if (badge) { badge.textContent = `عميل موثوق: ${matches.length} عملية سابقة — آخر زيارة ${match.date} (${match.paymentMethod})`; badge.classList.remove('hidden'); }
+            } else if (badge) badge.classList.add('hidden');
+        }
+
+        function openInventoryModal() {
+            const karats = ['21', '24', '18', 'كسر'];
+            document.getElementById('inventory-karat-list').innerHTML = karats.map(k => {
+                const openW = parseFloat(openingInventory[k]) || 0;
+                const boughtW = transactions.filter(t => t.type === 'buy' && String(t.goldKarat) === k).reduce((s, t) => s + t.weight, 0) + transactions.filter(t => t.type === 'exchange' && t.oldGold && String(t.oldGold.karat) === k).reduce((s, t) => s + (t.oldGold.weight || 0), 0);
+                const soldW = transactions.filter(t => t.type !== 'buy' && String(t.goldKarat) === k).reduce((s, t) => s + t.weight, 0);
+                return `<div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2"><div><span class="font-extrabold text-slate-900">عيار ${k}</span><div class="text-[11px] text-slate-500 mt-0.5">وارد: <span class="text-teal-700 font-bold">+${boughtW.toFixed(2)}</span> | مباع: <span class="text-rose-600 font-bold">-${soldW.toFixed(2)}</span></div><div class="text-xs font-extrabold text-amber-800 mt-1">المتبقي: ${(openW + boughtW - soldW).toFixed(2)} جم</div></div><div class="text-left"><label class="block text-[10px] text-slate-500 mb-1">افتتاحي (جم)</label><input type="number" step="0.01" id="open-inv-${k}" value="${openW}" class="w-24 px-2 py-1.5 bg-white border border-amber-300 rounded-xl text-center font-bold text-xs"></div></div>`;
+            }).join('');
+            document.getElementById('inventory-modal').classList.remove('hidden');
+        }
+
+        function closeInventoryModal() { document.getElementById('inventory-modal').classList.add('hidden'); }
+        function saveOpeningInventory() { ['21', '24', '18', 'كسر'].forEach(k => { openingInventory[k] = parseFloat(document.getElementById(`open-inv-${k}`).value) || 0; }); localStorage.setItem(OPENING_INV_KEY, JSON.stringify(openingInventory)); updateStats(); closeInventoryModal(); showToast('تم حفظ أرصدة المخزون بنجاح'); }
+
+        let currentDailyReportSummary = '';
+        function openDailyReportModal() { const picker = document.getElementById('report-date-picker'); if (!picker.value) picker.value = new Date().toISOString().slice(0, 10); renderDailyReport(); document.getElementById('daily-report-modal').classList.remove('hidden'); }
+        function closeDailyReportModal() { document.getElementById('daily-report-modal').classList.add('hidden'); }
+
+        function renderDailyReport() {
+            const targetDate = document.getElementById('report-date-picker').value;
+            const dayTx = transactions.filter(t => t.date === targetDate);
+            const salesTx = dayTx.filter(t => t.type !== 'buy');
+            const buyTx = dayTx.filter(t => t.type === 'buy');
+            const sumSales = salesTx.reduce((s, t) => s + Math.max(0, t.totalAmount), 0);
+            const sumBuy = buyTx.reduce((s, t) => s + t.totalAmount, 0) + dayTx.filter(t => t.type === 'exchange' && t.totalAmount < 0).reduce((s, t) => s + Math.abs(t.totalAmount), 0);
+            const netCash = dayTx.reduce((s, t) => s + (t.type === 'buy' ? -t.totalAmount : t.totalAmount), 0);
+            const byMethod = {};
+            dayTx.forEach(t => { const m = t.paymentMethod || 'أخرى'; byMethod[m] = (byMethod[m] || 0) + (t.type === 'buy' ? -t.totalAmount : t.totalAmount); });
+            const methodsHtml = Object.keys(byMethod).length > 0 ? Object.entries(byMethod).map(([m, val]) => `<div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-600">${m}:</span><span class="font-extrabold ${val >= 0 ? 'text-teal-700' : 'text-rose-600'}" dir="ltr">${formatNumber(val)}</span></div>`).join('') : '<p class="text-slate-400 text-center py-2">لا توجد حركات مالية في هذا التاريخ</p>';
+            const missingReceipts = dayTx.filter(t => !t.receiptImage).length;
+            const missingIds = dayTx.filter(t => t.type !== 'sell' && !t.idImage).length;
+            document.getElementById('daily-report-content').innerHTML = `<div class="grid grid-cols-2 gap-2.5"><div class="bg-teal-50 border border-teal-200 p-3 rounded-2xl"><span class="text-teal-700 font-bold block">مبيعات/استبدال (${salesTx.length})</span><span class="text-base font-extrabold text-teal-900">${formatNumber(sumSales)}</span></div><div class="bg-rose-50 border border-rose-200 p-3 rounded-2xl"><span class="text-rose-700 font-bold block">مشتريات (${buyTx.length})</span><span class="text-base font-extrabold text-rose-900">${formatNumber(sumBuy)}</span></div></div><div class="bg-amber-50 border border-amber-200 p-3 rounded-2xl flex items-center justify-between"><span class="font-extrabold text-amber-900">صافي الصندوق:</span><span class="text-base font-extrabold text-amber-800" dir="ltr">${formatNumber(netCash)}</span></div><div class="bg-slate-50 border border-slate-200 p-3 rounded-2xl space-y-1"><p class="font-extrabold text-slate-800 mb-1">حسب وسيلة الدفع:</p>${methodsHtml}</div><div class="bg-rose-50/70 border border-rose-200 p-3 rounded-2xl flex items-center justify-between text-[11px] font-bold text-rose-800"><span>نواقص الأرشيف اليوم:</span><span>بدون إشعار: ${missingReceipts} | بدون هوية: ${missingIds}</span></div>`;
+            currentDailyReportSummary = `*تقرير إغلاق اليوم - جواهر للذهب*\nالتاريخ: ${targetDate}\n• مبيعات/استبدال: ${formatNumber(sumSales)}\n• مشتريات: ${formatNumber(sumBuy)}\n• صافي الصندوق: ${formatNumber(netCash)}\n• نواقص الأرشيف: إشعار ${missingReceipts} / هوية ${missingIds}`;
+        }
+
+        function copyDailyReportText() { navigator.clipboard.writeText(currentDailyReportSummary).then(() => showToast('تم نسخ ملخص إغلاق اليوم')); }
+        function applyPrintSize() { const area = document.getElementById('invoice-print-area'); const sel = document.getElementById('print-size-select'); area.classList.remove('thermal-80', 'thermal-58', 'thermal-a4'); area.classList.add(sel.value); }
+
+        function applyInvoiceMode() {
+            const sel = document.getElementById('invoice-mode-select');
+            invoiceMode = sel ? sel.value : 'archive';
+            const isCustomer = invoiceMode === 'customer';
+            ['inv-nid-row', 'inv-bank-row', 'inv-receipt-container', 'inv-id-container'].forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (isCustomer) el.classList.add('hidden');
+                else if (activeInvoiceRecord) {
+                    if (id === 'inv-nid-row' && activeInvoiceRecord.nationalId) el.classList.remove('hidden');
+                    if (id === 'inv-bank-row' && activeInvoiceRecord.bankAccountInfo) el.classList.remove('hidden');
+                    if (id === 'inv-receipt-container' && activeInvoiceRecord.receiptImage) el.classList.remove('hidden');
+                    if (id === 'inv-id-container' && activeInvoiceRecord.idImage) el.classList.remove('hidden');
+                }
+            });
+        }
+
+        function viewInvoice(id) {
+            const record = transactions.find(item => item.id === id);
+            if (!record) return;
+            activeInvoiceRecord = record;
+            const isBuy = record.type === 'buy', isEx = record.type === 'exchange';
+            document.getElementById('inv-doc-type').textContent = isBuy ? 'سند شراء ذهب — بكري محمد' : (isEx ? 'فاتورة استبدال ذهب — بكري محمد' : 'فاتورة مبيعات ذهب — بكري محمد');
+            document.getElementById('inv-acc-num').textContent = record.accountNumber;
+            document.getElementById('inv-date').textContent = record.date;
+            document.getElementById('inv-customer').textContent = record.customerName;
+            document.getElementById('inv-phone').textContent = record.customerPhone;
+            document.getElementById('inv-payment').textContent = record.paymentMethod;
+            const nidRow = document.getElementById('inv-nid-row'), bankRow = document.getElementById('inv-bank-row');
+            if (!isBuy && !isEx) { nidRow.classList.add('hidden'); bankRow.classList.add('hidden'); }
+            else {
+                if (record.nationalId) { nidRow.classList.remove('hidden'); document.getElementById('inv-nid').textContent = record.nationalId; } else nidRow.classList.add('hidden');
+                if (record.bankAccountInfo) { bankRow.classList.remove('hidden'); document.getElementById('inv-bank').textContent = record.bankAccountInfo; } else bankRow.classList.add('hidden');
+            }
+            document.getElementById('inv-item').textContent = record.sku ? `${record.itemDescription} (${record.sku})` : record.itemDescription;
+            document.getElementById('inv-karat').textContent = `عيار ${record.goldKarat}`;
+            document.getElementById('inv-gross-weight').textContent = `${record.grossWeight || record.weight} جم`;
+            document.getElementById('inv-stone-weight').textContent = `${record.stoneWeight || 0} جم`;
+            document.getElementById('inv-weight').textContent = `${record.weight} جم`;
+            document.getElementById('inv-gram-price').textContent = formatNumber(record.gramPrice);
+            const makingRow = document.getElementById('inv-making-row');
+            if (isBuy) makingRow.classList.add('hidden'); else { makingRow.classList.remove('hidden'); document.getElementById('inv-making').textContent = formatNumber(record.makingFee); }
+            const exRow = document.getElementById('inv-exchange-row');
+            if (isEx && record.oldGold) { exRow.classList.remove('hidden'); exRow.classList.add('flex'); document.getElementById('inv-exchange-label').textContent = `خصم قديم (${record.oldGold.weight} جم عيار ${record.oldGold.karat}):`; document.getElementById('inv-exchange-val').textContent = `- ${formatNumber(record.oldGold.value)}`; }
+            else { exRow.classList.add('hidden'); exRow.classList.remove('flex'); }
+            document.getElementById('inv-total').textContent = formatNumber(record.totalAmount);
+            if (record.goldImage) { document.getElementById('inv-gold-img').src = record.goldImage; document.getElementById('inv-gold-container').classList.remove('hidden'); } else document.getElementById('inv-gold-container').classList.add('hidden');
+            if (record.receiptImage) { document.getElementById('inv-receipt-img').src = record.receiptImage; document.getElementById('inv-receipt-container').classList.remove('hidden'); } else document.getElementById('inv-receipt-container').classList.add('hidden');
+            if (record.idImage) { document.getElementById('inv-id-img').src = record.idImage; document.getElementById('inv-id-container').classList.remove('hidden'); } else document.getElementById('inv-id-container').classList.add('hidden');
+            applyPrintSize();
+            if (document.getElementById('invoice-mode-select')) document.getElementById('invoice-mode-select').value = 'archive';
+            applyInvoiceMode();
+            document.getElementById('invoice-modal').classList.remove('hidden');
+        }
+
+        function closeInvoiceModal() { document.getElementById('invoice-modal').classList.add('hidden'); }
+
+        async function generateInvoiceCanvas() {
+            const r = activeInvoiceRecord;
+            const isCustomer = invoiceMode === 'customer';
+            const canvas = document.createElement('canvas');
+            canvas.width = 1200;
+            const hasGold = Boolean(r.goldImage), hasReceipt = !isCustomer && Boolean(r.receiptImage), hasId = !isCustomer && Boolean(r.idImage);
+            const imagesCount = (hasGold ? 1 : 0) + (hasReceipt ? 1 : 0) + (hasId ? 1 : 0);
+            canvas.height = imagesCount > 0 ? 1150 : 760;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#b88b35'; ctx.lineWidth = 8; ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+            ctx.fillStyle = '#0f5132'; ctx.fillRect(48, 48, canvas.width - 96, 120);
+            ctx.fillStyle = '#fffdf7'; ctx.font = 'bold 46px Cairo, sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText('جواهر للذهب — بكري محمد', canvas.width - 80, 115);
+            ctx.font = 'bold 28px Cairo, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(`سند: ${r.accountNumber} | ${r.date}`, 80, 118);
+
+            const docTitle = r.type === 'buy' ? 'سند شراء ذهب' : (r.type === 'exchange' ? 'فاتورة استبدال ذهب' : 'فاتورة بيع ذهب');
+            ctx.fillStyle = '#132a24'; ctx.font = 'bold 34px Cairo, sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText(`${docTitle} (${isCustomer ? 'إشعار عميل' : 'أرشيف المحل'})`, canvas.width - 80, 230);
+
+            const rows = [
+                `العميل: ${r.customerName} — الهاتف: ${r.customerPhone}`,
+                `القطعة: ${r.itemDescription} (عيار ${r.goldKarat})`,
+                `الوزن القائم: ${r.grossWeight || r.weight} جم | الفصوص: ${r.stoneWeight || 0} جم | الصافي: ${r.weight} جم`,
+                `سعر الجرام: ${formatNumber(r.gramPrice)} | طريقة الدفع: ${r.paymentMethod}`
+            ];
+            if (!isCustomer && r.nationalId) rows.push(`رقم الهوية: ${r.nationalId}`);
+            if (r.type === 'exchange' && r.oldGold) rows.push(`خصم ذهب قديم: ${r.oldGold.weight} جم عيار ${r.oldGold.karat} (-${formatNumber(r.oldGold.value)})`);
+            ctx.font = '28px Cairo, sans-serif';
+            let y = 290;
+            rows.forEach((line) => { ctx.fillText(line, canvas.width - 80, y); y += 52; });
+
+            ctx.fillStyle = '#fef3c7'; ctx.fillRect(80, y + 10, canvas.width - 160, 86);
+            ctx.fillStyle = '#92400e'; ctx.font = 'bold 40px Cairo, sans-serif';
+            ctx.fillText(`الإجمالي: ${formatNumber(r.totalAmount)}`, canvas.width - 110, y + 66);
+
+            const drawPhotoCard = (dataUrl, label, x, topY, w, h) => new Promise((resolve) => {
+                ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 3; ctx.strokeRect(x, topY, w, h);
+                ctx.fillStyle = '#475569'; ctx.font = 'bold 24px Cairo, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(label, x + w / 2, topY + 36);
+                const img = new Image();
+                img.onload = () => {
+                    const pad = 16, maxW = w - pad * 2, maxH = h - 64;
+                    const scale = Math.min(maxW / img.width, maxH / img.height);
+                    ctx.drawImage(img, x + (w - img.width * scale) / 2, topY + 50 + (maxH - img.height * scale) / 2, img.width * scale, img.height * scale);
+                    resolve();
+                };
+                img.onerror = () => resolve();
+                img.src = dataUrl;
+            });
+
+            if (imagesCount > 0) {
+                const imgY = y + 125, gap = 24, totalW = canvas.width - 160, cardW = (totalW - gap * (imagesCount - 1)) / imagesCount;
+                let curX = 80;
+                if (hasGold) { await drawPhotoCard(r.goldImage, 'صورة القطعة الذهبية', curX, imgY, cardW, 430); curX += cardW + gap; }
+                if (hasReceipt) { await drawPhotoCard(r.receiptImage, 'إشعار التحويل', curX, imgY, cardW, 430); curX += cardW + gap; }
+                if (hasId) { await drawPhotoCard(r.idImage, 'إثبات الهوية', curX, imgY, cardW, 430); }
+            }
+
+            ctx.fillStyle = '#64748b'; ctx.font = 'bold 26px Cairo, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('نشكر تعاملكم مع جواهر للذهب — بكري محمد', canvas.width / 2, canvas.height - 52);
+            return canvas;
+        }
+
+        function shareTodayPriceCard() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 900; canvas.height = 640;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#0f5132'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#dfb968'; ctx.lineWidth = 10; ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+            ctx.fillStyle = '#fffdf7'; ctx.textAlign = 'center'; ctx.font = 'bold 48px Cairo, sans-serif';
+            ctx.fillText('جواهر للذهب — بكري محمد', canvas.width / 2, 120);
+            ctx.font = 'bold 28px Cairo, sans-serif'; ctx.fillStyle = '#dfb968';
+            ctx.fillText(`تسعيرة اليوم (${new Date().toISOString().slice(0, 10)})`, canvas.width / 2, 175);
+            ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(80, 225, canvas.width - 160, 120); ctx.fillRect(80, 375, canvas.width - 160, 120);
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px Cairo, sans-serif';
+            ctx.fillText(`سعر البيع المرجعي: ${formatNumber(refPrices.sell)}`, canvas.width / 2, 298);
+            ctx.fillText(`سعر الشراء المرجعي: ${formatNumber(refPrices.buy)}`, canvas.width / 2, 448);
+            ctx.font = '24px Cairo, sans-serif'; ctx.fillStyle = '#d1fae5';
+            ctx.fillText('نشكر تعاملكم مع جواهر للذهب — بكري محمد', canvas.width / 2, 565);
+
+            canvas.toBlob(async (blob) => {
+                const file = new File([blob], 'تسعيرة_اليوم_جواهر_للذهب.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'تسعيرة اليوم - جواهر للذهب' });
+                else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); showToast('تم حفظ بطاقة سعر اليوم'); }
+            }, 'image/png');
+        }
+
+        async function downloadInvoiceImage() {
+            if (!activeInvoiceRecord) return;
+            const btn = document.getElementById('btn-save-img'), orig = btn.innerHTML;
+            btn.innerHTML = '<span>...</span>';
+            try {
+                const canvas = await generateInvoiceCanvas();
+                const link = document.createElement('a');
+                link.download = `سند_${activeInvoiceRecord.accountNumber}.png`;
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                showToast('تم حفظ الإيصال كصورة PNG');
+            } finally { btn.innerHTML = orig; lucide.createIcons(); }
+        }
+
+        async function shareInvoiceImageToWhatsApp() {
+            if (!activeInvoiceRecord) return;
+            const btn = document.getElementById('btn-share-img-wa'), orig = btn.innerHTML;
+            btn.innerHTML = '<span>جاري تجهيز الصورة الكاملة...</span>';
+            try {
+                const canvas = await generateInvoiceCanvas();
+                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                const fileName = `سند_${activeInvoiceRecord.accountNumber}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    await navigator.share({ files: [file], title: `سند ${activeInvoiceRecord.accountNumber} - جواهر للذهب` });
+                    showToast('تم فتح نافذة المشاركة بالصورة');
+                } else {
+                    const link = document.createElement('a'); link.download = fileName; link.href = URL.createObjectURL(blob); link.click();
+                    alert('تم تحميل صورة الإيصال على جهازك، افتح واتساب وأرفقها من التنزيلات.');
+                }
+            } finally { btn.innerHTML = orig; lucide.createIcons(); }
+        }
+
+        function buildWhatsAppMessage(record) {
+            const title = record.type === 'buy' ? '*سند شراء ذهب - جواهر للذهب*' : (record.type === 'exchange' ? '*فاتورة استبدال ذهب - جواهر للذهب*' : '*فاتورة بيع ذهب - جواهر للذهب*');
+            let lines = [title, `رقم السند: ${record.accountNumber}`, `التاريخ: ${record.date}`, `العميل: ${record.customerName} (${record.customerPhone})`, `القطعة: ${record.itemDescription} (عيار ${record.goldKarat})`, `الوزن الصافي: *${record.weight} جم*`];
+            if (record.nationalId) lines.push(`رقم الهوية: ${record.nationalId}`);
+            if (record.type === 'exchange' && record.oldGold) lines.push(`خصم ذهب قديم: ${record.oldGold.weight} جم (-${formatNumber(record.oldGold.value)})`);
+            lines.push(`الإجمالي: *${formatNumber(record.totalAmount)}*`, `طريقة الدفع: ${record.paymentMethod}`);
+            return lines.join('\n');
+        }
+
+        function shareRecordToWhatsApp(record) {
+            const text = encodeURIComponent(buildWhatsAppMessage(record));
+            let targetPhone = (waSettings.archivePhone || record.customerPhone || '').replace(/\D/g, '');
+            if (targetPhone.startsWith('0') && targetPhone.length === 10) targetPhone = '249' + targetPhone.substring(1);
+            window.open(targetPhone ? `https://api.whatsapp.com/send?phone=${targetPhone}&text=${text}` : `https://api.whatsapp.com/send?text=${text}`, '_blank');
+        }
+
+        function shareCurrentInvoiceToWhatsApp() { if (activeInvoiceRecord) shareRecordToWhatsApp(activeInvoiceRecord); }
+        function copyCurrentInvoiceText() { if (activeInvoiceRecord) navigator.clipboard.writeText(buildWhatsAppMessage(activeInvoiceRecord)).then(() => showToast('تم نسخ نص الإيصال')); }
+        function shareRecordById(id) { const r = transactions.find(i => i.id === id); if (r) shareRecordToWhatsApp(r); }
+
+        function openWhatsAppSettings() { document.getElementById('wa-archive-phone').value = waSettings.archivePhone; document.getElementById('wa-auto-send').checked = waSettings.autoSend; document.getElementById('whatsapp-modal').classList.remove('hidden'); }
+        function closeWhatsAppSettings() { document.getElementById('whatsapp-modal').classList.add('hidden'); }
+        function saveWhatsAppSettings() { waSettings = { archivePhone: document.getElementById('wa-archive-phone').value.trim(), autoSend: document.getElementById('wa-auto-send').checked }; localStorage.setItem(WA_SETTINGS_KEY, JSON.stringify(waSettings)); closeWhatsAppSettings(); showToast('تم حفظ إعدادات واتساب'); }
+
+        function updateCloudButtonBadge() { const el = document.getElementById('cloud-btn-label'); if (el) el.textContent = cloudUrl ? 'متصل بالسحابة ✓' : 'الربط السحابي (Sheets)'; }
+        function openCloudSettings() { document.getElementById('cloud-script-url').value = cloudUrl; document.getElementById('cloud-sync-feedback').classList.add('hidden'); document.getElementById('cloud-modal').classList.remove('hidden'); }
+        function closeCloudSettings() { document.getElementById('cloud-modal').classList.add('hidden'); }
+        function saveCloudSettings() { cloudUrl = document.getElementById('cloud-script-url').value.trim(); localStorage.setItem(CLOUD_URL_KEY, cloudUrl); updateCloudButtonBadge(); closeCloudSettings(); showToast(cloudUrl ? 'تم حفظ رابط المزامنة' : 'تم إيقاف المزامنة'); }
+
+        function stripImagesForCloud(r) { const c = { ...r }; delete c.goldImage; delete c.receiptImage; delete c.idImage; return c; }
+        function sendRecordToCloud(r) { if (cloudUrl) fetch(cloudUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'append', record: stripImagesForCloud(r) }) }).catch(() => {}); }
+        function showCloudFeedback(msg, isErr = false) { const el = document.getElementById('cloud-sync-feedback'); el.textContent = msg; el.className = `text-center font-bold py-1.5 px-2 rounded-lg text-xs ${isErr ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`; el.classList.remove('hidden'); }
+
+        async function syncAllRecordsToCloud() {
+            const url = document.getElementById('cloud-script-url').value.trim() || cloudUrl;
+            if (!url) return showCloudFeedback('أدخل رابط Apps Script أولاً', true);
+            if (!transactions.length) return showCloudFeedback('لا توجد سجلات لرفعها', true);
+            showCloudFeedback('جاري الرفع...');
+            try { await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'syncAll', records: transactions.map(stripImagesForCloud) }) }); showCloudFeedback(`تم إرسال ${transactions.length} سجل بنجاح!`); }
+            catch (e) { showCloudFeedback('تعذر الاتصال بالسحابة', true); }
+        }
+
+        async function restoreRecordsFromCloud() {
+            const url = document.getElementById('cloud-script-url').value.trim() || cloudUrl;
+            if (!url) return showCloudFeedback('أدخل رابط Apps Script أولاً', true);
+            showCloudFeedback('جاري الاستعادة...');
+            try {
+                const res = await fetch(url); const data = await res.json();
+                if (data && Array.isArray(data.records)) {
+                    const existing = new Set(transactions.map(t => String(t.id)));
+                    let added = 0;
+                    data.records.forEach(rec => { if (!existing.has(String(rec.id))) { transactions.push({ ...rec, id: Number(rec.id) || Date.now() + Math.random(), weight: parseFloat(rec.weight) || 0, totalAmount: parseFloat(rec.totalAmount) || 0 }); added++; } });
+                    transactions.sort((a, b) => b.id - a.id);
+                    saveTransactions(); renderTable(); updateStats(); updateCustomerDatalist(); generateNextAccountNumber();
+                    showCloudFeedback(`تمت إضافة ${added} سجل جديد.`);
+                }
+            } catch (e) { showCloudFeedback('تعذرت الاستعادة', true); }
+        }
+
+        function deleteRecord(id) { if (!confirm('هل أنت متأكد من حذف هذه العملية؟')) return; transactions = transactions.filter(i => i.id !== id); saveTransactions(); renderTable(); updateStats(); generateNextAccountNumber(); showToast('تم حذف السجل'); }
+
+        function exportDataToCSV() {
+            if (!transactions.length) return alert('لا توجد بيانات لتصديرها.');
+            const headers = ['النوع', 'رقم السند', 'التاريخ', 'العميل', 'الهاتف', 'القطعة', 'العيار', 'الوزن الصافي', 'خصم قديم', 'الإجمالي', 'الدفع'];
+            const rows = transactions.map(s => [s.type, s.accountNumber, s.date, `"${s.customerName}"`, `"${s.customerPhone}"`, `"${s.itemDescription}"`, s.goldKarat, s.weight, s.oldGold ? s.oldGold.value : 0, s.totalAmount, `"${s.paymentMethod}"`]);
+            const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows.map(e => e.join(','))].join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `سجل_جواهر_للذهب_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+            showToast('تم تصدير CSV');
+        }
+
+        function showToast(msg) { const toast = document.getElementById('toast'); document.getElementById('toast-msg').textContent = msg; toast.classList.remove('translate-y-24', 'opacity-0'); setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3000); }
+    </script>
+</body>
+</html>
